@@ -9,6 +9,8 @@ jobs:
   sonarqube:
     name: SonarQube
     runs-on: ubuntu-latest
+    env:
+      SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -23,7 +25,8 @@ jobs:
           pip install -r requirements.txt
       - name: Run Tests
         run: pytest --cov=. --cov-report=xml
+      # Il token non esiste nei fork e sulle PR di Dependabot: senza di lui la scansione
+      # fallisce con HTTP 403, quindi si salta (i test sopra girano comunque).
       - name: SonarQube Scan
+        if: ${{ env.SONAR_TOKEN != '' }}
         uses: SonarSource/sonarqube-scan-action@v6
-        env:
-          SONAR_TOKEN: ${{ secrets.SONAR_TOKEN }}
